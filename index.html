@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORV-API – API voor overlijdensrisicoverzekeringen</title>
+<meta name="description" content="De API om premies van overlijdensrisicoverzekeringen te berekenen en te vergelijken.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --yellow:#FFCD00; --yellow-soft:#FFF5CC; --black:#000; --ink:#1D2632;
+  --mist:#E3E8EF; --mist-2:#CAD5E3; --white:#fff; --muted:#5B6573;
+  --teal:#6DA6B9; --pink:#E46F90; --orange:#EA973E;
+  --font:"Metropolis","Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wrap:1140px; --cut:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--black);background:var(--white);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{display:block}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 16px}
+.ico{width:1em;height:1em;fill:currentColor;flex:none}
+h1,h2,h3{line-height:1.12;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,5vw,3.6rem)}
+h2{font-size:clamp(1.6rem,3.4vw,2.5rem)}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0 0 1em}
+.mark{background:linear-gradient(transparent 58%,var(--yellow) 58%,var(--yellow) 92%,transparent 92%);padding:0 .1em}
+.btn{display:inline-flex;align-items:center;gap:.55em;background:var(--black);color:var(--white);text-decoration:none;font-weight:700;font-size:.95rem;padding:.85em 1.3em;border:2px solid var(--black);cursor:pointer;font-family:inherit;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn--ghost{background:transparent;color:var(--black)}
+.btn--yellow{background:var(--yellow);color:var(--black);border-color:var(--yellow)}
+.btn .arrow{transition:transform .15s}
+.btn:hover .arrow{transform:translateX(3px)}
+.eyebrow{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.8em;display:inline-flex;align-items:center;gap:.5em}
+.eyebrow::before{content:"";width:10px;height:11px;background:currentColor;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+
+/* Header */
+.top{background:var(--yellow)}
+.utility{display:flex;justify-content:flex-end;gap:22px;font-size:.78rem;padding-top:12px}
+.utility a{text-decoration:none}
+.utility a:hover{text-decoration:underline}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0 18px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-hex{width:46px;height:46px;background:var(--black);color:var(--yellow);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center}
+.logo-hex .ico{width:34px;height:34px}
+.logo b{display:block;font-size:1.55rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.logo small{display:block;font-size:.72rem;color:var(--ink);opacity:.75;margin-top:3px}
+.menu{display:flex;align-items:center;gap:22px;font-weight:600;font-size:.92rem}
+.menu a{text-decoration:none}
+.menu a:not(.btn):hover{text-decoration:underline;text-underline-offset:4px}
+.menu .btn{padding:.7em 1.1em;font-size:.88rem}
+.burger{display:none;background:none;border:0;padding:6px;cursor:pointer}
+.burger span{display:block;width:24px;height:2px;background:#000;margin:5px 0}
+
+/* Hero */
+.hero{background:var(--yellow);position:relative;padding:40px 0 170px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:110px;background:var(--mist);clip-path:polygon(0 100%,100% 0,100% 100%)}
+.crumb{font-size:.8rem;margin-bottom:46px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero p.lead{font-size:1.02rem;max-width:520px;line-height:1.85}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hex-visual{position:relative;justify-self:center;width:min(100%,420px);aspect-ratio:.88}
+.hex-shape{position:absolute;inset:0;background:var(--black);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;align-items:center;justify-content:center;padding:18% 12%}
+.hex-shape pre{margin:0;color:#e9edf3;font:500 .78rem/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.hex-shape .k{color:var(--yellow)} .hex-shape .s{color:#9fd3e3} .hex-shape .n{color:#f3a7bd}
+.hex-stripe{position:absolute;width:34%;height:44%;right:6%;bottom:6%;background:var(--yellow);clip-path:polygon(0 0,40% 0,100% 60%,100% 100%)}
+
+/* Sections */
+.section{padding:90px 0}
+.mist{background:var(--mist)}
+.center{text-align:center}
+.intro{max-width:660px;margin:0 auto 54px;line-height:1.85;font-size:.98rem}
+.pull-up{padding-top:30px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--white);padding:30px 28px 28px;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut));position:relative}
+.card h3{display:flex;align-items:center;gap:12px;margin-bottom:.7em}
+.hexbadge{width:38px;height:38px;background:var(--yellow);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;flex:none}
+.hexbadge .ico{width:30px;height:30px}
+.card p{font-size:.92rem;line-height:1.75;margin:0}
+.card .more{margin-top:18px;display:flex;justify-content:space-between;align-items:center;background:var(--mist);padding:10px 14px;font-weight:700;font-size:.85rem;text-decoration:none}
+.card .more:hover{background:var(--mist-2)}
+
+/* Insurers */
+.insurers{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.chip{display:inline-flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--mist-2);padding:12px 18px;font-weight:700;font-size:.92rem}
+.chip .ico{width:22px;height:22px}
+.chip--more{background:var(--yellow);border-color:var(--yellow)}
+
+/* Demo */
+.demo-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.badge-demo{display:inline-flex;align-items:center;gap:8px;background:var(--yellow-soft);border:1px solid var(--yellow);padding:6px 12px;font-size:.8rem;font-weight:700}
+.steps{display:flex;align-items:center;justify-content:center;margin:0 auto 40px;max-width:360px}
+.step{width:26px;height:28px;background:var(--black);color:var(--yellow);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:.75rem;font-weight:800;flex:none}
+.step.on{background:var(--yellow);color:#000}
+.step-line{flex:1;height:2px;background:var(--black)}
+.demo{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--mist-2);padding:26px}
+.panel p.hint{font-size:.84rem;color:var(--muted);margin-bottom:18px}
+.field{margin-bottom:16px}
+.field label,.field .lbl{display:block;font-size:.8rem;font-weight:700;margin-bottom:6px}
+.field input,.field select{width:100%;font:inherit;font-size:.95rem;padding:11px 12px;border:1px solid var(--mist-2);background:var(--white);border-radius:0;color:#000}
+.field input:focus,.field select:focus{outline:3px solid var(--yellow);outline-offset:0;border-color:#000}
+.euro{position:relative}
+.euro span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:700}
+.euro input{padding-left:30px;text-align:right}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--mist-2)}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label{margin:0;text-align:center;padding:10px;font-size:.9rem;font-weight:600;cursor:pointer}
+.seg input:checked+label{background:var(--black);color:var(--yellow)}
+.seg input:focus-visible+label{outline:3px solid var(--yellow)}
+.summary{border-top:1px solid var(--mist-2);margin-top:6px;padding-top:14px;font-size:.84rem}
+.summary div{display:flex;justify-content:space-between;padding:3px 0}
+.summary dt{color:var(--muted)}
+.res-title{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800;margin-bottom:.15em}
+.res-sub{font-size:.85rem;color:var(--muted);margin-bottom:16px}
+.offer{background:var(--white);border:1px solid var(--mist-2);margin-bottom:14px;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
+.offer.best{border:2px solid #000}
+.offer-top{display:flex;align-items:center;gap:14px;padding:16px 18px 10px}
+.offer-top .name{font-weight:800}
+.offer-top .tag{margin-left:auto;background:var(--yellow);font-size:.72rem;font-weight:800;padding:4px 10px;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-weight:700}
+.row.main{background:var(--mist);margin:0 14px;font-size:.98rem}
+.row.main strong{font-size:1.5rem}
+.row small{color:var(--muted);font-weight:600}
+.cur{font-weight:800;margin-right:2px}
+.offer details{border-top:1px solid var(--mist-2)}
+.offer summary{cursor:pointer;text-align:center;padding:9px;font-size:.84rem;font-weight:600;list-style:none}
+.offer summary::-webkit-details-marker{display:none}
+.offer summary::after{content:" ▾"}
+.offer details[open] summary::after{content:" ▴"}
+.offer details dl{margin:0;padding:4px 18px 16px;font-size:.84rem;display:grid;grid-template-columns:1fr auto;gap:4px 16px}
+.offer details dt{color:var(--muted)}
+.offer details dd{margin:0;text-align:right;font-weight:600}
+.alt-title{font-size:1.25rem;font-weight:800;margin:28px 0 4px}
+.disclaimer{display:flex;gap:10px;background:var(--yellow-soft);border-left:4px solid var(--yellow);padding:12px 14px;font-size:.8rem;line-height:1.6;margin-top:18px}
+.disclaimer .ico{width:22px;height:22px}
+
+/* Code */
+.code-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.codebox{background:var(--black);color:#e9edf3;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
+.codebox .tabs{display:flex;border-bottom:1px solid #333}
+.codebox .tabs button{background:none;border:0;color:#9aa4b2;font:700 .8rem var(--font);padding:12px 18px;cursor:pointer}
+.codebox .tabs button[aria-selected="true"]{color:var(--yellow);box-shadow:inset 0 -3px 0 var(--yellow)}
+.codebox pre{margin:0;padding:22px;overflow:auto;font:500 .8rem/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:380px}
+.codebox .k{color:var(--yellow)} .codebox .s{color:#9fd3e3} .codebox .n{color:#f3a7bd} .codebox .c{color:#6f7a88}
+.checks{list-style:none;padding:0;margin:20px 0 26px}
+.checks li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:.95rem}
+.checks .ico{width:24px;height:24px;margin-top:-1px}
+.note{font-size:.78rem;color:var(--muted)}
+
+/* Other APIs */
+.api-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.price{display:flex;justify-content:space-between;border-top:1px solid var(--mist-2);margin-top:18px;padding-top:12px;font-size:.85rem}
+.price b{font-weight:800}
+
+/* Tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.tool{display:flex;align-items:center;gap:14px;background:var(--white);padding:18px;text-decoration:none;border:1px solid transparent;transition:border-color .15s,transform .15s}
+.tool:hover{border-color:#000;transform:translateY(-2px)}
+.tool .hexbadge{width:44px;height:44px}
+.tool .hexbadge .ico{width:34px;height:34px}
+.tool b{display:block;font-size:.93rem;line-height:1.3}
+.tool small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.tool .go{margin-left:auto;font-weight:800}
+
+/* CTA box */
+.cta-box{background:var(--white);max-width:720px;margin:60px auto 0;padding:34px;text-align:center;clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))}
+.cta-form{display:flex;max-width:460px;margin:18px auto 0}
+.cta-form input{flex:1;min-width:0;font:inherit;padding:12px;border:1px solid var(--mist-2);border-right:0}
+.cta-form input:focus{outline:3px solid var(--yellow);outline-offset:0}
+.cta-form .btn{padding:.7em 1.1em}
+
+/* Footer */
+footer{background:var(--black);color:var(--white);padding:80px 0 30px;font-size:.9rem}
+.f-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px}
+footer h2{color:var(--yellow);font-size:clamp(1.6rem,3vw,2.2rem)}
+footer h3{font-size:1rem;margin-bottom:14px}
+footer ul{list-style:none;padding:0;margin:0}
+footer li{margin-bottom:8px}
+footer a{color:var(--white)}
+footer a.y{color:var(--yellow)}
+footer .hexbadge{margin:18px 0}
+.f-bottom{border-top:1px solid #444;margin-top:50px;padding-top:20px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-size:.8rem;color:#bbb}
+
+/* Responsive */
+@media (max-width:980px){
+  .menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--yellow);flex-direction:column;align-items:flex-start;padding:16px;gap:14px;z-index:20;border-top:1px solid rgba(0,0,0,.15)}
+  .menu.open{display:flex}
+  .burger{display:block}
+  .top{position:relative}
+  .hero-grid,.code-grid,.demo{grid-template-columns:1fr}
+  .hex-visual{width:min(100%,340px)}
+  .cards,.api-grid{grid-template-columns:1fr 1fr}
+  .f-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .cards,.api-grid,.f-grid{grid-template-columns:1fr}
+  .hero{padding-bottom:110px}.hero::after{height:60px}
+  .section{padding:64px 0}
+  .hex-shape pre{font-size:.62rem}
+  .utility{display:none}
+  .row.main strong{font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-orv" viewBox="0 0 80 80"><path d="M37 18V26H30V31H37L37 45H42L42 31H50V26H42V18H37Z" fill="currentColor"/>
+<path d="M30 57H50V52H30V57Z" fill="currentColor"/>
+<path d="M39 64H33V59H39V64Z" fill="currentColor"/>
+<path d="M41 64H47V59H41V64Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M17 17V68H11V73H69V68H63V17L53 7H27L17 17ZM58 19.0711L50.9289 12H29.0711L22 19.0711V68H58V19.0711Z" fill="currentColor"/></symbol><symbol id="i-calculate" viewBox="0 0 80 80"><path d="M58 15H63L63 10H58L58 15Z" fill="currentColor"/>
+<path d="M31.7678 14.7676L23.5353 23L31.7678 31.2324L28.2322 34.768L19.9998 26.5355L11.7678 34.7676L8.23223 31.232L16.4643 23L8.23223 14.768L11.7678 11.2324L19.9998 19.4645L28.2322 11.232L31.7678 14.7676Z" fill="currentColor"/>
+<path d="M17 45V55H7V60H17V70H22V60H32V55H22V45H17Z" fill="currentColor"/>
+<path d="M48 66.5H73V61.5H48V66.5Z" fill="currentColor"/>
+<path d="M73 53.5H48V48.5H73V53.5Z" fill="currentColor"/>
+<path d="M63 36H58L58 31H63L63 36Z" fill="currentColor"/>
+<path d="M48 25.5L73 25.5V20.5L48 20.5V25.5Z" fill="currentColor"/></symbol><symbol id="i-compare" viewBox="0 0 80 80"><path d="M28.8746 45.6538L45.3341 26.9998L28.8746 8.3457L25.1254 11.6538L36.4601 24.4998H7L7 29.4998H36.4601L25.1254 42.3457L28.8746 45.6538Z" fill="currentColor"/>
+<path d="M51.1255 34.3462L34.6661 53.0002L51.1255 71.6543L54.8747 68.3462L43.5401 55.5002L73.0001 55.5002V50.5002L43.5401 50.5002L54.8747 37.6543L51.1255 34.3462Z" fill="currentColor"/></symbol><symbol id="i-api" viewBox="0 0 80 80"><path d="M53.0176 60.5176L40 73.5352L26.9824 60.5176L30.5176 56.9824L40 66.4648L49.4824 56.9824L53.0176 60.5176Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M53.5352 40L40 53.5352L26.4648 40L40 26.4648L53.5352 40ZM33.5352 40L40 46.4648L46.4648 40L40 33.5352L33.5352 40Z" fill="currentColor"/>
+<path d="M23.0176 30.5176L13.5352 40L23.0176 49.4824L19.4824 53.0176L6.46484 40L19.4824 26.9824L23.0176 30.5176Z" fill="currentColor"/>
+<path d="M73.5352 40L60.5176 53.0176L56.9824 49.4824L66.4648 40L56.9824 30.5176L60.5176 26.9824L73.5352 40Z" fill="currentColor"/>
+<path d="M53.0176 19.4824L49.4824 23.0176L40 13.5352L30.5176 23.0176L26.9824 19.4824L40 6.46484L53.0176 19.4824Z" fill="currentColor"/></symbol><symbol id="i-add" viewBox="0 0 80 80"><path d="M37.5 52.5V42.5H27.5V37.5H37.5V27.5H42.5V37.5H52.5V42.5H42.5V52.5H37.5Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M40.0003 7L70 23.5V56.5L40.0003 73L10 56.5V23.5L40.0003 7ZM15 26.4564L40.0003 12.7064L65 26.4563V53.5437L40.0003 67.2936L15 53.5436V26.4564Z" fill="currentColor"/></symbol><symbol id="i-attention" viewBox="0 0 80 80"><path d="M37.5 45V27H42.5V45H37.5Z" fill="currentColor"/>
+<path d="M37.5 53V48H42.5V53H37.5Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M40.0003 7L70 23.5V56.5L40.0003 73L10 56.5V23.5L40.0003 7ZM15 26.4564L40.0003 12.7064L65 26.4563V53.5437L40.0003 67.2936L15 53.5436V26.4564Z" fill="currentColor"/></symbol><symbol id="i-info" viewBox="0 0 80 80"><path d="M42.5 26V33L37.5 33V26L42.5 26Z" fill="currentColor"/>
+<path d="M37.5 53V37H42.5V53H37.5Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M40.0003 7L70 23.5V56.5L40.0003 73L10 56.5V23.5L40.0003 7ZM15 26.4564L40.0003 12.7064L65 26.4563V53.5437L40.0003 67.2936L15 53.5436V26.4564Z" fill="currentColor"/></symbol><symbol id="i-check" viewBox="0 0 80 80"><path d="M35.4746 52.5103L54.742 33.7934L51.258 30.207L35.5254 45.4901L28.7678 38.7325L25.2322 42.268L35.4746 52.5103Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M40.0003 7L70 23.5V56.5L40.0003 73L10 56.5V23.5L40.0003 7ZM15 26.4564L40.0003 12.7064L65 26.4563V53.5437L40.0003 67.2936L15 53.5436V26.4564Z" fill="currentColor"/></symbol><symbol id="i-mortgage" viewBox="0 0 80 80"><path d="M50 25.5H33.9286L27.5 32.25V35.5H25L25 40.5H27.5V43.5H25L25 48.5H27.5V51.75L33.9286 58.5H50V53.5H36.0714L32.5 49.75V48.5H43L43 43.5H32.5V40.5H43L43 35.5H32.5V34.25L36.0714 30.5H50V25.5Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M40.0007 7L70 24V70H10L10.0007 24L40.0007 7ZM15.0006 26.9137L40.0006 12.747L65 26.9136V65H15.0001L15.0006 26.9137Z" fill="currentColor"/></symbol><symbol id="i-percentage" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M37 14.5L23.5001 7L10 14.5V29.5L23.5001 37L37 29.5V14.5ZM23.5001 12.7198L15 17.442V26.558L23.5001 31.2802L32 26.558V17.442L23.5001 12.7198Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M70 50.5L56.5001 43L43 50.5V65.5L56.5001 73L70 65.5V50.5ZM56.5001 48.7198L48 53.442V62.558L56.5001 67.2802L65 62.558V53.442L56.5001 48.7198Z" fill="currentColor"/>
+<path d="M14.7678 68.768L68.7678 14.768L65.2322 11.2324L11.2322 65.2324L14.7678 68.768Z" fill="currentColor"/></symbol><symbol id="i-insurance" viewBox="0 0 80 80"><path d="M51.7678 38.7678L37.0001 53.5356L28.2323 44.7678L31.7678 41.2322L37.0001 46.4645L48.2323 35.2323L51.7678 38.7678Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M10 56.6662L39.9997 73.3328L70 56.6662L66.6667 9.99952L13.3334 9.99951L10 56.6662ZM39.9997 67.6131L64.7856 53.8432L62.7254 24.9998H17.2747L15.2144 53.8433L39.9997 67.6131ZM17.6318 19.9998L17.989 14.9995L62.0111 14.9995L62.3683 19.9998H17.6318Z" fill="currentColor"/></symbol><symbol id="i-house-report" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M55 63V40.1579L40.0003 32L25.0003 40.1579L25 63H55ZM40.0003 37.6916L30.0003 43.1302L30.0001 58H33V47H47V58H50V43.1302L40.0003 37.6916ZM42 58V52H38V58H42Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M13 73V19.9497L26.125 7H67V73H13ZM62 12V68H18V26.5H32.5V12H62ZM27.5 12.6674L18.5478 21.5H27.5V12.6674Z" fill="currentColor"/></symbol><symbol id="i-leaf" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M15.1306 61.3323L6.99829 53.2V26.8L26.7983 7H72.9983V53.2L53.1983 73H26.7983L18.6661 64.8678L8.766 74.768L5.23047 71.2324L15.1306 61.3323ZM11.9983 51.1289V28.8711L28.8694 12H67.9983V51.1289L51.1272 68H28.8694L22.2017 61.3323L28.034 55.5H52.9983V50.5H33.034L41.034 42.5H52.9983V37.5H46.034L54.766 28.768L51.2305 25.2324L42.4983 33.9646V27H37.4983V38.9646L29.4983 46.9646V27H24.4983V51.9646L18.6661 57.7968L11.9983 51.1289Z" fill="currentColor"/></symbol><symbol id="i-search" viewBox="0 0 80 80"><path d="M69.5 23.5285L40.0003 7.13965L10.5 23.5285V39.9995H15.5V26.4706L40.0003 12.8594L64.5 26.4705V53.5285L40.0003 67.1396L27.7142 60.3141L25.286 64.6849L40.0003 72.8594L69.5 56.4705V23.5285Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M55 48V32L40 23.5L25 32L25.0001 45.173L10.5773 53.5L13.0773 57.8301L27.5756 49.4595L40 56.5L55 48ZM50 34.9136L40 29.247L30 34.9136L30.0001 45.0863L40 50.753L50 45.0864V34.9136Z" fill="currentColor"/></symbol><symbol id="i-advisor" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M57 15.5L40.0002 6L23 15.5V34.5L40.0002 44L57 34.5V15.5ZM40.0002 11.7277L28 18.4336V31.5664L40.0002 38.2723L52 31.5664V18.4336L40.0002 11.7277Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M23.3333 47L10 70H70L56.6667 47H23.3333ZM26.2142 52L18.678 65H28.7663L33.3587 52H26.2142ZM41.3385 52H38.6615L34.0691 65H45.9309L41.3385 52ZM51.2337 65H61.322L53.7858 52H46.6413L51.2337 65Z" fill="currentColor"/></symbol><symbol id="i-handshake" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M73.5 64V18H68.5V21.5L62.3724 21.5L55.3724 10.5H45.9645L41.7143 14.7502L37.4641 10.5H28.9645L17.9645 21.5H11.5V18H6.5L6.5 64H11.5L11.5 57.5H17.1488L17.9998 61.9996L33.9998 70.9996L43.0861 66.9996L43.1989 65.1956L58.5902 57.5H68.5V64H73.5ZM16.2031 52.5L16.1035 51.9731L28 41.9994L44.0862 50.9994L43.5596 59.4251L54.6459 53.882L45.1462 34.8827L37.3196 42.1072L22.9681 33.4963L38.1788 18.2857L35.393 15.5H31.0355L20.0355 26.5H11.5V52.5H16.2031ZM59.5451 52.5L48.9711 31.352L51.6957 28.837L48.3043 25.163L36.6804 35.8928L31.0319 32.5037L48.0355 15.5H52.6276L59.6276 26.5L68.5 26.5L68.5 52.5H59.5451ZM21.5608 53.9225L28.5689 48.0471L38.8997 53.827L38.2858 63.6498L34.2728 65.4164L22.4801 58.783L21.5608 53.9225Z" fill="currentColor"/></symbol><symbol id="i-energy" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M46.2132 6.71387V30.0716H67.3962L33.7846 73.2865V49.9288L12.6016 49.9288L46.2132 6.71387ZM22.8248 44.9288L38.7846 44.9288V58.7138L57.173 35.0716H41.2132L41.2132 21.2865L22.8248 44.9288Z" fill="currentColor"/></symbol><symbol id="i-house" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M48 28C48 23.5817 44.4183 20 40 20C35.5818 20 32 23.5817 32 27.9999C32 32.4182 35.5817 36 40 36C44.4183 36 48 32.4183 48 28ZM40 25C38.3432 25 37 26.3431 37 28C37 29.6568 38.3432 31 40 31C41.6568 31 43 29.6569 43 28C43 26.3431 41.6568 25 40 25Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M10 70L10.0007 24L40.0007 7L70 24V70H10ZM15.0006 26.9137L40.0006 12.747L65 26.9136V65H53V40H27.0003L27 65H15.0001L15.0006 26.9137ZM32 65H48V45H32.0002L32 65Z" fill="currentColor"/></symbol><symbol id="i-blinqx" viewBox="0 0 80 80"><path fill-rule="evenodd" clip-rule="evenodd" d="M70 23.5L40.0003 7L10 23.5V56.5L40.0003 73L70 56.5V23.5ZM40.0003 12.7064L15 26.4564V53.5436L40.0003 67.2936L55.3281 58.8633L36.4648 40H43.5359L59.89 56.3542L65 53.5437V26.4563L40.0003 12.7064Z" fill="currentColor"/></symbol><symbol id="i-graph" viewBox="0 0 80 80"><path d="M47.0009 15.5H60.9654L34.0026 42.4627L24.0235 32.464L8.23438 48.231L11.7674 51.769L24.0175 39.536L33.9992 49.5373L64.5009 19.0355V33H69.5009V10.5H47.0009V15.5Z" fill="currentColor"/>
+<path d="M15.5009 70L15.5009 57H10.5009L10.5009 70H15.5009Z" fill="currentColor"/>
+<path d="M29.5009 60V70H24.5009V60H29.5009Z" fill="currentColor"/>
+<path d="M42.5009 70V57H37.5009V70H42.5009Z" fill="currentColor"/>
+<path d="M55.5009 47V70H50.5009V47H55.5009Z" fill="currentColor"/>
+<path d="M69.5009 70V40H64.5009V70H69.5009Z" fill="currentColor"/></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="utility">
+      <a href="https://www.blinqx.tech" target="_blank" rel="noopener">Een activiteit van Blinqx</a>
+      <a href="#contact">Contact</a>
+      <a href="https://www.hollandwebservices.nl" target="_blank" rel="noopener">Holland Webservices</a>
+      <a href="https://www.hypotheekbond.nl" target="_blank" rel="noopener">Hypotheekbond</a>
+    </div>
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a class="logo" href="#top" aria-label="ORV-API home">
+        <span class="logo-hex"><svg class="ico"><use href="#i-orv"/></svg></span>
+        <span><b>ORV-API</b><small>Blinqx Verzekering &amp; Hypotheek</small></span>
+      </a>
+      <button class="burger" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+      <div class="menu" id="menu">
+        <a href="#over">De API</a>
+        <a href="#demo">Voorbeeld</a>
+        <a href="#verzekeraars">Verzekeraars</a>
+        <a href="#apis">Andere API's</a>
+        <a href="#tools">Tools</a>
+        <a class="btn" href="#contact">Toegang aanvragen</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="crumb">Home / <b>ORV-API &amp; premies ORV</b></div>
+    <div class="hero-grid">
+      <div>
+        <h1>Bereken en vergelijk elke overlijdens&shy;risico&shy;verzekering</h1>
+        <p class="lead">De ORV-API berekent de premies van alle overlijdensrisicoverzekeringen. Bouw er je eigen berekeningen mee, of een vergelijkingstool voor je website. Ons doel: de beste ORV-vergelijker van Nederland.</p>
+        <div class="ctas">
+          <a class="btn" href="#demo">Bekijk een voorbeeld <span class="arrow">→</span></a>
+          <a class="btn btn--ghost" href="#contact">Toegang aanvragen</a>
+        </div>
+      </div>
+      <div class="hex-visual" aria-hidden="true">
+        <div class="hex-shape"><pre>{
+  <span class="k">"verzekeraar"</span>: <span class="s">"Centraal Beheer"</span>,
+  <span class="k">"roker"</span>: <span class="n">false</span>,
+  <span class="k">"looptijd"</span>: <span class="n">25</span>,
+  <span class="k">"premie_mnd"</span>: <span class="n">8.29</span>,
+  <span class="k">"premie_tot"</span>: <span class="n">2487</span>
+}</pre></div>
+        <div class="hex-stripe"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section mist pull-up" id="over">
+  <div class="wrap">
+    <div class="center">
+      <h2>Voor adviseurs en platforms die <span class="mark">vooruit denken</span></h2>
+      <p class="intro">Eén koppeling voor actuele ORV-premies van de belangrijkste verzekeraars. Gebruik de uitkomsten in je adviessoftware, je klantportaal of een eigen rekentool op je website.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h3><span class="hexbadge"><svg class="ico"><use href="#i-calculate"/></svg></span>Premies berekenen</h3>
+        <p>Geboortedatum, rookgedrag, verzekerd bedrag, looptijd en dekkingsvorm erin – premie per maand en totale premie per verzekeraar eruit.</p>
+        <a class="more" href="#demo">Bekijk een voorbeeld <span>+</span></a>
+      </article>
+      <article class="card">
+        <h3><span class="hexbadge"><svg class="ico"><use href="#i-compare"/></svg></span>Vergelijken</h3>
+        <p>Alle uitkomsten in één response, gesorteerd op premie. Zo toon je direct welke verzekeraar voor jouw klant het voordeligst is.</p>
+        <a class="more" href="#verzekeraars">Aangesloten verzekeraars <span>+</span></a>
+      </article>
+      <article class="card">
+        <h3><span class="hexbadge"><svg class="ico"><use href="#i-api"/></svg></span>Eigen tool bouwen</h3>
+        <p>Bouw zelf een vergelijker in je eigen huisstijl, of kies een kant-en-klare rekentool die je direct op je website plaatst.</p>
+        <a class="more" href="https://consumenten.hypotheekbond.nl" target="_blank" rel="noopener">Voorbeelden van tools <span>+</span></a>
+      </article>
+    </div>
+
+    <div class="center" id="verzekeraars" style="margin-top:80px">
+      <span class="eyebrow">Verzekeraars</span>
+      <h2>Premies van onder andere</h2>
+      <div class="insurers">
+        <span class="chip"><svg class="ico"><use href="#i-insurance"/></svg>TAF</span>
+        <span class="chip"><svg class="ico"><use href="#i-insurance"/></svg>Centraal Beheer</span>
+        <span class="chip"><svg class="ico"><use href="#i-insurance"/></svg>Goudse</span>
+        <span class="chip"><svg class="ico"><use href="#i-insurance"/></svg>Dazure</span>
+        <span class="chip"><svg class="ico"><use href="#i-insurance"/></svg>Allianz</span>
+        <span class="chip"><svg class="ico"><use href="#i-insurance"/></svg>Nationale-Nederlanden</span>
+        <span class="chip chip--more"><svg class="ico"><use href="#i-add"/></svg>en meer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <div class="wrap">
+    <div class="demo-head">
+      <div>
+        <span class="eyebrow">Voorbeeld</span>
+        <h2 style="margin:0">Zo ziet een vergelijking eruit</h2>
+      </div>
+      <span class="badge-demo"><svg class="ico" style="width:18px;height:18px"><use href="#i-info"/></svg>Uitkomst uit de ORV-API</span>
+    </div>
+
+    <div class="steps" aria-hidden="true">
+      <span class="step">1</span><span class="step-line"></span><span class="step">2</span><span class="step-line"></span><span class="step">3</span><span class="step-line"></span><span class="step">4</span><span class="step-line"></span><span class="step on">✓</span>
+    </div>
+
+    <div class="demo">
+      <div class="panel">
+        <p class="hint">Gegevens van deze voorbeeldberekening</p>
+        <dl class="summary" style="border:0;margin:0;padding:0">
+          <div><dt>Geboortedatum</dt><dd>20-03-1990</dd></div>
+          <div><dt>Rookt</dt><dd>Nee</dd></div>
+          <div><dt>Looptijd</dt><dd>25 jaar (300 maanden)</dd></div>
+        </dl>
+        <a class="btn" href="#contact" style="margin-top:22px;width:100%;justify-content:center">Zelf berekenen via de API <span class="arrow">→</span></a>
+      </div>
+      <div>
+        <div class="res-title"><span class="mark">Centraal Beheer</span> is het voordeligst</div>
+        <div class="res-sub">Op basis van de ingevulde gegevens is dit mogelijk:</div>
+        <article class="offer best"><div class="offer-top"><span class="hexbadge"><svg class="ico"><use href="#i-insurance"/></svg></span><span class="name">Centraal Beheer</span><span class="tag">Voordeligst</span></div><div class="row main"><span>Premie per maand</span><strong><span class="cur">€</span> 8,29</strong></div><div class="row"><span>Totale premie</span><span><span class="cur">€</span> 2.487</span></div></article>
+        <div class="alt-title">Kies je niet voor Centraal Beheer?</div>
+        <div class="res-sub">Dan zijn dit nog voordelige opties:</div>
+        <article class="offer"><div class="offer-top"><span class="hexbadge"><svg class="ico"><use href="#i-insurance"/></svg></span><span class="name">TAF</span></div><div class="row main"><span>Premie per maand</span><strong><span class="cur">€</span> 8,91</strong></div><div class="row"><span>Totale premie</span><span><span class="cur">€</span> 2.673</span></div></article><article class="offer"><div class="offer-top"><span class="hexbadge"><svg class="ico"><use href="#i-insurance"/></svg></span><span class="name">TAF</span></div><div class="row main"><span>Premie per maand</span><strong><span class="cur">€</span> 8,95</strong></div><div class="row"><span>Totale premie</span><span><span class="cur">€</span> 2.685</span></div></article>
+        <div class="disclaimer"><svg class="ico"><use href="#i-info"/></svg>
+          <span><b>Let op:</b> voorbeeldberekening op basis van de premies op het moment van berekenen. Premies kunnen wijzigen en zijn afhankelijk van acceptatie door de verzekeraar. Deze weergave is geen advies of aanbod; aan de uitkomsten kunnen geen rechten worden ontleend.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section mist">
+  <div class="wrap code-grid">
+    <div>
+      <span class="eyebrow">Integratie</span>
+      <h2>Eén request, <span class="mark">alle premies</span></h2>
+      <p>Stuur de klantgegevens mee en ontvang per verzekeraar de maandpremie en de totale premie. Geschikt voor adviessoftware, klantportalen en vergelijkers.</p>
+      <ul class="checks">
+        <li><svg class="ico"><use href="#i-check"/></svg>Gelijkblijvend, lineair en annuïtair dalend kapitaal</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Roker / niet-roker, looptijd en verzekerd bedrag</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>JSON-response, direct te tonen in je eigen huisstijl</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Ook als kant-en-klare rekentool beschikbaar</li>
+      </ul>
+      <a class="btn" href="#contact">Documentatie aanvragen <span class="arrow">→</span></a>
+      <p class="note" style="margin-top:14px">Het codevoorbeeld is illustratief. Endpoints en velden staan in de documentatie, die je bij toegang ontvangt.</p>
+    </div>
+    <div class="codebox">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="req">Request</button>
+        <button role="tab" aria-selected="false" data-tab="res">Response</button>
+      </div>
+<pre id="tab-req"><span class="c">// Illustratief voorbeeld</span>
+<span class="k">POST</span> /orv/premies
+<span class="k">Content-Type</span>: application/json
+
+{
+  <span class="k">"geboortedatum"</span>: <span class="s">"1990-03-20"</span>,
+  <span class="k">"roker"</span>: <span class="n">false</span>,
+  <span class="k">"looptijd_jaren"</span>: <span class="n">25</span>
+}</pre>
+<pre id="tab-res" hidden><span class="c">// Illustratief voorbeeld</span>
+{
+  <span class="k">"resultaten"</span>: [
+    {
+      <span class="k">"verzekeraar"</span>: <span class="s">"Centraal Beheer"</span>,
+      <span class="k">"premie_per_maand"</span>: <span class="n">8.29</span>,
+      <span class="k">"totale_premie"</span>: <span class="n">2487.00</span>
+    },
+    {
+      <span class="k">"verzekeraar"</span>: <span class="s">"TAF"</span>,
+      <span class="k">"premie_per_maand"</span>: <span class="n">8.91</span>,
+      <span class="k">"totale_premie"</span>: <span class="n">2673.00</span>
+    }
+  ]
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="apis">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Meer API's</span>
+      <h2>Ook beschikbaar</h2>
+      <p class="intro">Naast de ORV-API bieden we API's voor andere hypotheekberekeningen. Meer informatie vind je op <a href="https://www.hollandwebservices.nl" target="_blank" rel="noopener">hollandwebservices.nl</a>.</p>
+    </div>
+    <div class="api-grid">
+      <article class="card" style="border:1px solid var(--mist-2)">
+        <h3><span class="hexbadge"><svg class="ico"><use href="#i-orv"/></svg></span>ORV-API</h3>
+        <p>Premies van overlijdensrisicoverzekeringen berekenen en vergelijken.</p>
+        <div class="price"><span>Tarief</span><b>op aanvraag</b></div>
+      </article>
+      <article class="card" style="border:1px solid var(--mist-2)">
+        <h3><span class="hexbadge"><svg class="ico"><use href="#i-mortgage"/></svg></span>Maximale hypotheek</h3>
+        <p>Bereken de maximale hypotheek op basis van inkomen en actuele normen.</p>
+        <div class="price"><span>Tarief</span><b>op aanvraag</b></div>
+      </article>
+      <article class="card" style="border:1px solid var(--mist-2)">
+        <h3><span class="hexbadge"><svg class="ico"><use href="#i-percentage"/></svg></span>Hypotheekrente</h3>
+        <p>Actuele hypotheekrentes van geldverstrekkers, per rentevaste periode.</p>
+        <div class="price"><span>Tarief</span><b>op aanvraag</b></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section mist" id="tools">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Handige tools</span>
+      <h2>Rapporten, overzichten en <span class="mark">meer</span></h2>
+      <p class="intro">Kant-en-klare tools en diensten rondom wonen en hypotheken.</p>
+    </div>
+    <div class="tools"><a class="tool" href="https://www.rwwr.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-house-report"/></svg></span><span><b>Woningwaarde rapport</b><small>Download hier</small></span><span class="go">→</span></a><a class="tool" href="https://www.duurzaamheidsprofiel.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-leaf"/></svg></span><span><b>Duurzaamheidsrapport woning</b><small>Download hier</small></span><span class="go">→</span></a><a class="tool" href="https://www.hypotheekrente.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-percentage"/></svg></span><span><b>Hypotheekrente overzicht</b><small>Bekijk hier</small></span><span class="go">→</span></a><a class="tool" href="https://www.woningbond.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-house"/></svg></span><span><b>Woningbond</b><small>Lees meer</small></span><span class="go">→</span></a><a class="tool" href="https://www.makelaarsbond.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-search"/></svg></span><span><b>Zoek een makelaar</b><small>Lees meer</small></span><span class="go">→</span></a><a class="tool" href="https://www.hypotheekbond.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-mortgage"/></svg></span><span><b>Hypotheekbond</b><small>Lees meer</small></span><span class="go">→</span></a><a class="tool" href="https://www.regiemakelaars.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-handshake"/></svg></span><span><b>Makelaar vast tarief € 1.850</b><small>Lees meer</small></span><span class="go">→</span></a><a class="tool" href="https://www.hypotheekadviseurzoeker.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-advisor"/></svg></span><span><b>Zoek een hypotheekadviseur</b><small>Lees meer</small></span><span class="go">→</span></a><a class="tool" href="https://www.helpenaansluiten.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-energy"/></svg></span><span><b>Energie maandlasten berekenen</b><small>Lees meer</small></span><span class="go">→</span></a><a class="tool" href="https://fastlane.hypotheekbond.nl" target="_blank" rel="noopener"><span class="hexbadge"><svg class="ico"><use href="#i-graph"/></svg></span><span><b>Nieuwste hypotheekadviessoftware</b><small>Lees meer</small></span><span class="go">→</span></a></div>
+
+    <div class="cta-box" id="contact">
+      <h2 style="font-size:1.7rem">Aan de slag met de ORV-API?</h2>
+      <p style="margin:0;color:var(--muted)">Vraag toegang en documentatie aan, of bel <a href="tel:+31207582111"><b>020 - 758 21 11</b></a>.</p>
+      <form class="cta-form" id="ctaForm">
+        <input type="text" id="ctaName" placeholder="Je naam of organisatie" aria-label="Je naam of organisatie">
+        <button class="btn" type="submit">Mail ons <span class="arrow">→</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <h2>Bouw de beste ORV-vergelijker!</h2>
+        <p>De API om overlijdensrisicoverzekeringen te berekenen en te vergelijken.</p>
+        <span class="hexbadge"><svg class="ico"><use href="#i-orv"/></svg></span>
+        <p style="margin:0">Nationale Hypotheekbond<br>
+          <a class="y" href="mailto:info@hypotheekbond.nl">info@hypotheekbond.nl</a><br>
+          <a href="tel:+31207582111">020 - 758 21 11</a></p>
+      </div>
+      <div>
+        <h3>Deze site wordt aangeboden door</h3>
+        <ul>
+          <li><a href="https://www.hypotheekbond.nl" target="_blank" rel="noopener">Nationale Hypotheekbond</a></li>
+          <li><a href="https://www.hollandwebservices.nl" target="_blank" rel="noopener">Holland Webservices</a></li>
+          <li><a href="https://www.dutchmedialab.nl" target="_blank" rel="noopener">Dutch Media Lab</a></li>
+          <li><a href="https://www.mijnhuiszaken.nl" target="_blank" rel="noopener">MijnHuiszaken.nl</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Blinqx Verzekering &amp; Hypotheek</h3>
+        <p>Harderwijkweg 5b<br>2803 PW Gouda<br><a class="y" href="mailto:relatie-vh@blinqx.tech">relatie-vh@blinqx.tech</a></p>
+        <h3>Dutch Media Lab</h3>
+        <p style="margin:0">Diemeremere 7<br>1112 TA Diemen<br>
+          <a class="y" href="mailto:info@dutchmedialab.nl">info@dutchmedialab.nl</a><br>
+          <a href="tel:+31854011671">085 - 401 16 71</a></p>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span style="display:inline-flex;align-items:center;gap:8px"><svg class="ico" style="width:22px;height:22px;color:var(--yellow)"><use href="#i-blinqx"/></svg>© <span id="yr"></span> ORV-API · een activiteit van Blinqx Verzekering &amp; Hypotheek</span>
+      <span>Gebruik van deze site en de links op deze site is op eigen risico.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var nf2=new Intl.NumberFormat('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+  var nf0=new Intl.NumberFormat('nl-NL',{maximumFractionDigits:0});
+  var $=function(id){return document.getElementById(id)};
+  document.getElementById('yr').textContent=new Date().getFullYear();
+
+  // Menu
+  var burger=document.querySelector('.burger'),menu=$('menu');
+  burger.addEventListener('click',function(){var o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+  menu.addEventListener('click',function(e){if(e.target.tagName==='A'){menu.classList.remove('open');burger.setAttribute('aria-expanded',false)}});
+
+  // Tabs
+  document.querySelectorAll('.codebox .tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.codebox .tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+      $('tab-req').hidden=b.dataset.tab!=='req'; $('tab-res').hidden=b.dataset.tab!=='res';
+    });
+  });
+
+  // Contact via mailto (geen externe API)
+  $('ctaForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=$('ctaName').value.trim();
+    location.href='mailto:info@hypotheekbond.nl?subject='+encodeURIComponent('Aanvraag ORV-API'+(n?' – '+n:''))+'&body='+encodeURIComponent('Graag ontvang ik informatie over toegang tot de ORV-API.\n\n'+(n?'Naam/organisatie: '+n+'\n':''));
+  });
+
+})();
+</script>
+</body>
+</html>

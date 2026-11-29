@@ -8,7 +8,7 @@
 - Invoer: o.a. geboortedatum, rookgedrag, verzekerd bedrag, looptijd en dekkingsvorm (gelijkblijvend, lineair of annuïtair dalend)
 - Doelgroep: financieel adviseurs, advieskantoren, softwareleveranciers en websites
 - Tarief: op aanvraag
-- Aanbieder: Blinqx Verzekering & Hypotheek, Hullenbergweg 109, 1101 CL Amsterdam, telefoon 020 - 758 21 11
+- Aanbieder: Blinqx Verzekering & Hypotheek, Hullenbergweg 109, 1101 CL Amsterdam, telefoon 020 - 758 21 11, e-mail relatie-vh@blinqx.tech
 - Uitkomsten zijn indicatief en vormen geen financieel advies of aanbod
 
 ## Links

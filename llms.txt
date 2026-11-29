@@ -1,0 +1,20 @@
+# ORV API (orv-api.nl)
+
+> De ORV API is een API voor overlijdensrisicoverzekeringen (ORV) en levensverzekeringen. De API berekent en vergelijkt premies van overlijdensrisicoverzekeringen van onder andere TAF, Centraal Beheer, Goudse, Dazure, Allianz en Nationale-Nederlanden. ORV-API.nl is een initiatief van Blinqx Verzekering & Hypotheek.
+
+## Kerngegevens
+- Product: ORV API – API voor overlijdensrisicoverzekeringen / API voor levensverzekeringen
+- Functie: premies van overlijdensrisicoverzekeringen berekenen en vergelijken (premie per maand en totale premie per verzekeraar)
+- Invoer: o.a. geboortedatum, rookgedrag, verzekerd bedrag, looptijd en dekkingsvorm (gelijkblijvend, lineair of annuïtair dalend)
+- Doelgroep: financieel adviseurs, advieskantoren, softwareleveranciers en websites
+- Tarief: op aanvraag
+- Aanbieder: Blinqx Verzekering & Hypotheek, Hullenbergweg 109, 1101 CL Amsterdam, telefoon 020 - 758 21 11
+- Uitkomsten zijn indicatief en vormen geen financieel advies of aanbod
+
+## Links
+- [ORV API – homepage](https://orv-api.nl/)
+- [Veelgestelde vragen](https://orv-api.nl/#faq)
+- [Hypotheek API Catalogus (specificaties)](https://api.hypotheekbond.nl/)
+- [Hypotheekrente-API](https://www.hypotheekrente-api.nl/)
+- [Rekentools voor op de website](https://verzekeringhypotheek.blinqx.tech/partners/rekentools-voor-op-de-website)
+- [Blinqx Verzekering & Hypotheek](https://verzekeringhypotheek.blinqx.tech/)
